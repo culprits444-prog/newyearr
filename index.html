@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Because it's a new year... — Our Journey</title>
+
+  <!-- Friendly rounded body font (Nunito) & handwritten title font (Caveat) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       THEME & DESIGN TOKENS (Soft Storybook Pastel Palette)
+       ===================================================================== */
+    :root {
+      --lavender: #c9b6e4;
+      --lavender-deep: #8d72b8;
+      --blush: #f7c5cc;
+      --blush-deep: #d97c8a;
+      --soft-blue: #b8d8f0;
+      --cream: #fff8f0;
+      --cream-card: rgba(255, 250, 244, 0.94);
+      --gold: #f6d37b;
+      --gold-glow: rgba(246, 211, 123, 0.72);
+      --ink: #3c2f4a;
+      --ink-soft: #6a597c;
+      --shadow-soft: 0 14px 38px rgba(45, 28, 66, 0.22);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --font-body: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-hand: 'Caveat', cursive;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: #2b2342;
+      touch-action: pan-y;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    /* =====================================================================
+       SKY & PARALLAX WORLD
+       ===================================================================== */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #sky {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #6e6399 0%, #c8a2c8 45%, #f7cbb8 85%, #fce5cd 100%);
+      transition: background 0.7s ease;
+      z-index: 0;
+    }
+
+    #stars-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.15;
+      transition: opacity 0.8s ease;
+      z-index: 1;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff9e6;
+      box-shadow: 0 0 6px var(--gold-glow);
+      animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.25; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.25); }
+    }
+
+    #celestial {
+      position: absolute;
+      top: 9%;
+      right: 11%;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffdf5 0%, #ffe6a8 65%, #f6c96e 100%);
+      box-shadow: 0 0 36px rgba(255, 224, 150, 0.65);
+      z-index: 2;
+      transition: transform 0.7s ease;
+    }
+
+    #fireworks-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .parallax-layer {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      will-change: transform;
+      transition: transform 0.9s ease-out;
+    }
+
+    #clouds-layer { z-index: 4; }
+    #far-hills-layer { z-index: 5; }
+    #mid-hills-layer { z-index: 6; }
+    #ground-layer { z-index: 7; }
+
+    #fog-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(220, 224, 240, 0) 20%, rgba(215, 220, 238, 0.52) 58%, rgba(205, 210, 232, 0.72) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+      z-index: 9;
+    }
+
+    /* Ambient falling petals & sparkles */
+    #ambient-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 14;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 10px;
+      border-radius: 80% 0 80% 0;
+      background: var(--blush);
+      opacity: 0.72;
+      animation: fall linear infinite;
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      top: -15px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      opacity: 0.85;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.7; }
+      100% { transform: translateY(105vh) translateX(40px) rotate(360deg); opacity: 0; }
+    }
+
+    /* =====================================================================
+       THE TWO CHIBI MINI-KNIGHT TWINS
+       ===================================================================== */
+    #twins-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .twin {
+      position: absolute;
+      bottom: 20%;
+      width: 84px;
+      height: 100px;
+      pointer-events: auto;
+      cursor: pointer;
+      filter: drop-shadow(0 6px 14px rgba(255, 248, 240, 0.35));
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  bottom 0.65s ease,
+                  opacity 0.6s ease,
+                  filter 0.6s ease;
+      transform-origin: bottom center;
+    }
+
+    #twin-lavender {
+      left: calc(50% - 88px);
+    }
+
+    #twin-blush {
+      left: calc(50% + 6px);
+    }
+
+    .chibi-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Walking bounce animation */
+    .twin.walking .chibi-svg {
+      animation: walkBob 0.48s ease-in-out infinite alternate;
+    }
+    .twin.walking .leg-l {
+      animation: legSwingA 0.48s ease-in-out infinite alternate;
+      transform-origin: 41px 98px;
+    }
+    .twin.walking .leg-r {
+      animation: legSwingB 0.48s ease-in-out infinite alternate;
+      transform-origin: 58px 98px;
+    }
+
+    /* Slow sad walk */
+    .twin.slow-walk .chibi-svg {
+      animation: walkBob 0.9s ease-in-out infinite alternate;
+    }
+    .twin.slow-walk .leg-l {
+      animation: legSwingA 0.9s ease-in-out infinite alternate;
+      transform-origin: 41px 98px;
+    }
+    .twin.slow-walk .leg-r {
+      animation: legSwingB 0.9s ease-in-out infinite alternate;
+      transform-origin: 58px 98px;
+    }
+
+    /* Flying animation (with balloons) */
+    .twin.flying {
+      bottom: 29%;
+    }
+    .twin.flying .chibi-svg {
+      animation: floatBob 1.8s ease-in-out infinite alternate;
+    }
+
+    /* Dimmed twin during the break */
+    .twin.dimmed {
+      opacity: 0.48;
+      filter: grayscale(40%);
+    }
+
+    /* Happy jump on reunite / tap */
+    .twin.jump .chibi-svg {
+      animation: happyJump 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 1;
+    }
+
+    /* Separate parallel paths during "The quiet stretch" */
+    #twin-lavender.apart {
+      bottom: 24%;
+      transform: translateX(-34px);
+    }
+    #twin-blush.apart {
+      bottom: 13%;
+      transform: translateX(34px);
+    }
+
+    /* Tiny speech bubble above a twin when tapped */
+    .twin-bubble {
+      position: absolute;
+      bottom: 108px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      background: var(--cream-card);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(45, 28, 66, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .twin-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Balloon helper graphics shown in fly mode */
+    .fly-prop {
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    .twin.flying .fly-prop {
+      opacity: 1;
+    }
+
+    /* Floating milestone icon/prop — positioned HIGH above the twins' heads */
+    #story-prop {
+      position: absolute;
+      left: 50%;
+      bottom: calc(20% + 114px);
+      transform: translateX(-50%);
+      z-index: 11;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease, bottom 0.45s ease;
+    }
+    #story-prop.show {
+      opacity: 1;
+    }
+    /* Exception: lower slightly ONLY for milestone #2 ("Moving to Telegram") */
+    #story-prop.prop-telegram {
+      bottom: calc(20% + 76px);
+    }
+
+    @keyframes walkBob {
+      0% { transform: translateY(0px) rotate(-2deg); }
+      100% { transform: translateY(-6px) rotate(2deg); }
+    }
+    @keyframes floatBob {
+      0% { transform: translateY(0px) rotate(-3deg); }
+      100% { transform: translateY(-14px) rotate(3deg); }
+    }
+    @keyframes legSwingA {
+      0% { transform: rotate(-14deg); }
+      100% { transform: rotate(14deg); }
+    }
+    @keyframes legSwingB {
+      0% { transform: rotate(14deg); }
+      100% { transform: rotate(-14deg); }
+    }
+    @keyframes happyJump {
+      0% { transform: translateY(0) scale(1, 1); }
+      30% { transform: translateY(-30px) scale(0.95, 1.08); }
+      60% { transform: translateY(-4px) scale(1.06, 0.94); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+
+    /* =====================================================================
+       TOP HUD (Ribbon Progress Bar, Music Toggle, Skip)
+       ===================================================================== */
+    #hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    #hud.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ribbon-track {
+      position: relative;
+      flex: 1;
+      height: 14px;
+      background: rgba(255, 248, 240, 0.35);
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 248, 240, 0.55);
+    }
+
+    .ribbon-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blush), var(--lavender), var(--gold));
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.34, 1.2, 0.64, 1);
+      box-shadow: 0 0 10px rgba(246, 211, 123, 0.7);
+    }
+
+    .hud-btn {
+      background: rgba(255, 248, 240, 0.88);
+      color: var(--ink);
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 14px rgba(35, 20, 55, 0.18);
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease;
+    }
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* =====================================================================
+       BOTTOM NAVIGATION CONTROLS
+       ===================================================================== */
+    #controls {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #controls.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .nav-btn {
+      background: var(--cream-card);
+      color: var(--ink);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--blush), var(--lavender));
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .nav-btn:not(:disabled):active {
+      transform: scale(0.94);
+    }
+
+    .step-indicator {
+      color: #fff8f0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(20, 12, 35, 0.65);
+      min-width: 48px;
+      text-align: center;
+    }
+
+    /* =====================================================================
+       OPENING SCREEN (Immediately visible on load)
+       ===================================================================== */
+    #opening-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 22px;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 240, 228, 0.22), rgba(43, 35, 66, 0.55));
+      backdrop-filter: blur(4px);
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    #opening-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .opening-card {
+      max-width: 420px;
+      background: var(--cream-card);
+      border-radius: 30px;
+      padding: 36px 26px 32px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      animation: floatCard 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatCard {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-6px); }
+    }
+
+    .opening-title {
+      font-family: var(--font-hand);
+      font-size: clamp(2.4rem, 8vw, 3.2rem);
+      color: var(--ink);
+      line-height: 1.05;
+      margin-bottom: 12px;
+    }
+
+    .opening-sub {
+      font-size: 1rem;
+      color: var(--ink-soft);
+      line-height: 1.5;
+      margin-bottom: 26px;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, var(--blush), var(--lavender));
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 14px 32px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(141, 114, 184, 0.35);
+      border: 2px solid #fff;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(141, 114, 184, 0.45);
+    }
+    .start-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* =====================================================================
+       COMPACT MILESTONE STORY CARD (No photo placeholder)
+       ===================================================================== */
+    #milestone-card {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px) scale(0.96);
+      width: min(92vw, 440px);
+      max-height: calc(100vh - 320px);
+      overflow-y: auto;
+      background: var(--cream-card);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px 20px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    #milestone-card.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-family: var(--font-hand);
+      font-size: 2rem;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .card-date {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--lavender-deep);
+      background: rgba(201, 182, 228, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card-text {
+      font-size: 0.95rem;
+      line-height: 1.62;
+      color: var(--ink);
+    }
+
+    /* =====================================================================
+       ENDING: ROSE + COUNTDOWN + FINAL MESSAGE + WISHES
+       ===================================================================== */
+    #ending-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 28px 18px 44px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #ending-overlay.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #rose-wrap {
+      margin-top: 8px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .rose-stem {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      transition: stroke-dashoffset 1.4s ease;
+    }
+    .bloomed .rose-stem {
+      stroke-dashoffset: 0;
+    }
+
+    .rose-head {
+      transform: scale(0);
+      transform-origin: 60px 50px;
+      transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s;
+    }
+    .bloomed .rose-head {
+      transform: scale(1);
+    }
+
+    #countdown-banner {
+      font-family: var(--font-hand);
+      font-size: clamp(2.1rem, 7.5vw, 3.2rem);
+      color: #fff8e6;
+      text-shadow: 0 0 22px var(--gold-glow), 0 4px 12px rgba(20, 10, 35, 0.7);
+      text-align: center;
+      min-height: 54px;
+      margin-bottom: 10px;
+    }
+
+    #firework-hint {
+      color: rgba(255, 248, 230, 0.88);
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .letter-card {
+      width: min(94vw, 520px);
+      background: rgba(255, 250, 244, 0.94);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      margin-bottom: 18px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .letter-card.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-line {
+      font-size: 0.95rem;
+      line-height: 1.68;
+      color: var(--ink);
+      margin-bottom: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .letter-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .wishes-heading {
+      font-family: var(--font-hand);
+      font-size: 1.9rem;
+      color: var(--lavender-deep);
+      margin: 18px 0 10px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+    .wishes-heading.visible {
+      opacity: 1;
+    }
+
+    .wish-item {
+      background: linear-gradient(135deg, rgba(247, 197, 204, 0.25), rgba(201, 182, 228, 0.25));
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .wish-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .ending-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Respect reduced motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Desktop spacing */
+    @media (min-width: 768px) {
+      #milestone-card {
+        top: 76px;
+        padding: 22px 26px;
+      }
+      .twin {
+        width: 96px;
+        height: 114px;
+      }
+      #twin-lavender {
+        left: calc(50% - 104px);
+      }
+      #twin-blush {
+        left: calc(50% + 8px);
+      }
+      #story-prop {
+        bottom: calc(20% + 128px);
+      }
+      #story-prop.prop-telegram {
+        bottom: calc(20% + 88px);
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- Sky & Celestial Layer -->
+  <div id="sky"></div>
+  <div id="stars-layer"></div>
+  <div id="celestial"></div>
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- Parallax World Layers -->
+  <div id="clouds-layer" class="parallax-layer"></div>
+  <div id="far-hills-layer" class="parallax-layer"></div>
+  <div id="mid-hills-layer" class="parallax-layer"></div>
+  <div id="ground-layer" class="parallax-layer"></div>
+  <div id="fog-overlay"></div>
+
+  <!-- Floating Milestone Icon/Prop (sits cleanly above the twins) -->
+  <div id="story-prop"></div>
+
+  <!-- Chibi Mini-Knight Twins -->
+  <div id="twins-stage">
+    <!-- Twin 1: Lavender -->
+    <div id="twin-lavender" class="twin" role="button" aria-label="Tap lavender twin">
+      <div class="twin-bubble" id="bubble-lavender">Hi twinny!</div>
+      <div class="fly-prop">
+        <svg width="36" height="48" viewBox="0 0 36 48">
+          <line x1="18" y1="26" x2="18" y2="48" stroke="#fff8f0" stroke-width="1.5"/>
+          <ellipse cx="18" cy="14" rx="12" ry="14" fill="#c9b6e4" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="14" cy="9" r="3" fill="#fff" opacity="0.55"/>
+        </svg>
+      </div>
+      <svg class="chibi-svg" viewBox="0 0 100 120" width="84" height="100" aria-label="Lavender chibi twin">
+        <!-- Back wavy hair -->
+        <path d="M25 46 C18 62, 18 82, 26 92 C32 88, 34 74, 34 62 Z" fill="#4A3548"/>
+        <path d="M75 46 C82 62, 82 82, 74 92 C68 88, 66 74, 66 62 Z" fill="#4A3548"/>
+        <!-- Cape behind body -->
+        <path d="M30 72 L18 112 L82 112 L70 72 Z" fill="#8C74A8"/>
+        <!-- Boots / legs -->
+        <g class="leg-l"><rect x="36" y="98" width="11" height="16" rx="5" fill="#2E2633"/></g>
+        <g class="leg-r"><rect x="53" y="98" width="11" height="16" rx="5" fill="#2E2633"/></g>
+        <!-- Armor bodice / tunic -->
+        <path d="M31 70 C31 66, 69 66, 69 70 L72 100 C72 104, 28 104, 28 100 Z" fill="#3A3142"/>
+        <path d="M40 68 L60 68 L56 92 L44 92 Z" fill="#B59AD6"/>
+        <!-- Gold chest trim & belt -->
+        <path d="M36 72 L50 86 L64 72" fill="none" stroke="#DFB86C" stroke-width="3" stroke-linecap="round"/>
+        <rect x="30" y="91" width="40" height="6" rx="3" fill="#5A3E2B"/>
+        <rect x="45" y="90" width="10" height="8" rx="2" fill="#DFB86C"/>
+        <!-- High collar -->
+        <path d="M38 66 L50 75 L62 66 Z" fill="#9D82C2"/>
+        <!-- Left Shoulder: Black & Gold Pauldron (viewer's left) -->
+        <path d="M22 72 L30 58 L38 66 L36 80 Z" fill="#2C2630" stroke="#DFB86C" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M26 70 L32 63 L35 72" fill="none" stroke="#DFB86C" stroke-width="1.5"/>
+        <!-- Right Shoulder: Fluffy Fur Mantle (viewer's right) -->
+        <path d="M56 66 C64 60, 78 60, 82 70 C85 78, 76 88, 66 86 C60 85, 56 76, 56 66 Z" fill="#46333F"/>
+        <path d="M60 68 C66 64, 76 64, 78 72 C74 78, 64 78, 60 68 Z" fill="#6B4D57" opacity="0.8"/>
+        <!-- Head -->
+        <circle cx="50" cy="44" r="24" fill="#FCE5D8"/>
+        <!-- Blush -->
+        <ellipse cx="36" cy="49" rx="4" ry="2.2" fill="#F2B1BC" opacity="0.65"/>
+        <ellipse cx="64" cy="49" rx="4" ry="2.2" fill="#F2B1BC" opacity="0.65"/>
+        <!-- Eyes -->
+        <circle cx="40" cy="44" r="3.4" fill="#3A2933"/>
+        <circle cx="60" cy="44" r="3.4" fill="#3A2933"/>
+        <circle cx="41.2" cy="42.8" r="1.2" fill="#FFFFFF"/>
+        <circle cx="61.2" cy="42.8" r="1.2" fill="#FFFFFF"/>
+        <!-- Cute determined smile -->
+        <path d="M46 53 Q50 56 54 53" fill="none" stroke="#8C5B5B" stroke-width="2" stroke-linecap="round"/>
+        <!-- Half-up wavy hair & crown bangs -->
+        <path d="M25 42 C25 22, 42 15, 50 15 C58 15, 75 22, 75 42 C72 30, 62 28, 56 26 C52 24, 48 24, 44 26 C38 28, 28 30, 25 42 Z" fill="#4A3548"/>
+        <path d="M27 36 C25 44, 29 52, 31 54" fill="none" stroke="#4A3548" stroke-width="4" stroke-linecap="round"/>
+        <path d="M73 36 C75 44, 71 52, 69 54" fill="none" stroke="#4A3548" stroke-width="4" stroke-linecap="round"/>
+        <!-- Tiny gold hair clip -->
+        <circle cx="66" cy="30" r="2.6" fill="#DFB86C"/>
+      </svg>
+    </div>
+
+    <!-- Twin 2: Blush -->
+    <div id="twin-blush" class="twin" role="button" aria-label="Tap blush twin">
+      <div class="twin-bubble" id="bubble-blush">You got this!</div>
+      <div class="fly-prop">
+        <svg width="36" height="48" viewBox="0 0 36 48">
+          <line x1="18" y1="26" x2="18" y2="48" stroke="#fff8f0" stroke-width="1.5"/>
+          <ellipse cx="18" cy="14" rx="12" ry="14" fill="#f7c5cc" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="14" cy="9" r="3" fill="#fff" opacity="0.55"/>
+        </svg>
+      </div>
+      <svg class="chibi-svg" viewBox="0 0 100 120" width="84" height="100" aria-label="Blush chibi twin">
+        <!-- Back wavy hair -->
+        <path d="M25 46 C18 62, 18 82, 26 92 C32 88, 34 74, 34 62 Z" fill="#6B4438"/>
+        <path d="M75 46 C82 62, 82 82, 74 92 C68 88, 66 74, 66 62 Z" fill="#6B4438"/>
+        <!-- Cape behind body -->
+        <path d="M30 72 L18 112 L82 112 L70 72 Z" fill="#A65564"/>
+        <!-- Boots / legs -->
+        <g class="leg-l"><rect x="36" y="98" width="11" height="16" rx="5" fill="#2E2633"/></g>
+        <g class="leg-r"><rect x="53" y="98" width="11" height="16" rx="5" fill="#2E2633"/></g>
+        <!-- Armor bodice / tunic -->
+        <path d="M31 70 C31 66, 69 66, 69 70 L72 100 C72 104, 28 104, 28 100 Z" fill="#3A3142"/>
+        <path d="M40 68 L60 68 L56 92 L44 92 Z" fill="#E6A4B4"/>
+        <!-- Gold chest trim & belt -->
+        <path d="M36 72 L50 86 L64 72" fill="none" stroke="#DFB86C" stroke-width="3" stroke-linecap="round"/>
+        <rect x="30" y="91" width="40" height="6" rx="3" fill="#5A3E2B"/>
+        <rect x="45" y="90" width="10" height="8" rx="2" fill="#DFB86C"/>
+        <!-- High collar -->
+        <path d="M38 66 L50 75 L62 66 Z" fill="#C97C8D"/>
+        <!-- Left Shoulder: Black & Gold Pauldron (viewer's left) -->
+        <path d="M22 72 L30 58 L38 66 L36 80 Z" fill="#2C2630" stroke="#DFB86C" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M26 70 L32 63 L35 72" fill="none" stroke="#DFB86C" stroke-width="1.5"/>
+        <!-- Right Shoulder: Fluffy Fur Mantle (viewer's right) -->
+        <path d="M56 66 C64 60, 78 60, 82 70 C85 78, 76 88, 66 86 C60 85, 56 76, 56 66 Z" fill="#46333F"/>
+        <path d="M60 68 C66 64, 76 64, 78 72 C74 78, 64 78, 60 68 Z" fill="#7D5A4B" opacity="0.8"/>
+        <!-- Head -->
+        <circle cx="50" cy="44" r="24" fill="#FCE5D8"/>
+        <!-- Blush -->
+        <ellipse cx="36" cy="49" rx="4" ry="2.2" fill="#F2B1BC" opacity="0.65"/>
+        <ellipse cx="64" cy="49" rx="4" ry="2.2" fill="#F2B1BC" opacity="0.65"/>
+        <!-- Eyes -->
+        <circle cx="40" cy="44" r="3.4" fill="#3A2933"/>
+        <circle cx="60" cy="44" r="3.4" fill="#3A2933"/>
+        <circle cx="41.2" cy="42.8" r="1.2" fill="#FFFFFF"/>
+        <circle cx="61.2" cy="42.8" r="1.2" fill="#FFFFFF"/>
+        <!-- Cute determined smile -->
+        <path d="M46 53 Q50 56 54 53" fill="none" stroke="#8C5B5B" stroke-width="2" stroke-linecap="round"/>
+        <!-- Half-up wavy hair & crown bangs -->
+        <path d="M25 42 C25 22, 42 15, 50 15 C58 15, 75 22, 75 42 C72 30, 62 28, 56 26 C52 24, 48 24, 44 26 C38 28, 28 30, 25 42 Z" fill="#6B4438"/>
+        <path d="M27 36 C25 44, 29 52, 31 54" fill="none" stroke="#6B4438" stroke-width="4" stroke-linecap="round"/>
+        <path d="M73 36 C75 44, 71 52, 69 54" fill="none" stroke="#6B4438" stroke-width="4" stroke-linecap="round"/>
+        <!-- Tiny gold hair clip -->
+        <circle cx="66" cy="30" r="2.6" fill="#DFB86C"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Ambient falling petals & sparkles -->
+  <div id="ambient-layer"></div>
+
+  <!-- Top HUD -->
+  <div id="hud">
+    <div class="ribbon-track" aria-label="Journey progress">
+      <div class="ribbon-fill" id="ribbon-fill"></div>
+    </div>
+    <button class="hud-btn" id="music-toggle" title="Toggle music">🔇 Music</button>
+    <button class="hud-btn" id="skip-btn" title="Skip to ending">Skip ✨</button>
+  </div>
+
+  <!-- Compact Milestone Story Card (No photo placeholder) -->
+  <div id="milestone-card" role="dialog" aria-live="polite">
+    <div class="card-header">
+      <h2 class="card-title" id="card-title">Title</h2>
+      <span class="card-date" id="card-date">Date</span>
+    </div>
+    <p class="card-text" id="card-text"></p>
+  </div>
+
+  <!-- Bottom Navigation Controls -->
+  <div id="controls">
+    <button class="nav-btn" id="prev-btn">← Back</button>
+    <span class="step-indicator" id="step-indicator">1 / 9</span>
+    <button class="nav-btn primary" id="next-btn">Next →</button>
+  </div>
+
+  <!-- Opening Screen -->
+  <div id="opening-screen">
+    <div class="opening-card">
+      <h1 class="opening-title" id="opening-title">Because it's a new year...</h1>
+      <p class="opening-sub" id="opening-sub">Before the clock hits midnight, let me show you how we got here.</p>
+      <button class="start-btn" id="start-btn">Start our journey ✨</button>
+    </div>
+  </div>
+
+  <!-- Ending Overlay (Rose + Fireworks + Final Message + Wishes) -->
+  <div id="ending-overlay">
+    <div id="rose-wrap">
+      <svg id="rose-svg" width="120" height="145" viewBox="0 0 120 145">
+        <path class="rose-stem" d="M60 140 Q56 105 60 66" stroke="#5b9a6e" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path class="rose-stem" d="M58 106 Q36 96 42 84 Q54 88 58 106 Z" fill="#77b589"/>
+        <path class="rose-stem" d="M62 96 Q84 86 78 74 Q66 78 62 96 Z" fill="#77b589"/>
+        <g class="rose-head">
+          <circle cx="60" cy="48" r="24" fill="#d96b7c"/>
+          <circle cx="48" cy="46" r="14" fill="#e88293"/>
+          <circle cx="72" cy="46" r="14" fill="#e88293"/>
+          <circle cx="60" cy="38" r="13" fill="#f3a1b0"/>
+          <circle cx="60" cy="52" r="12" fill="#f3a1b0"/>
+          <path d="M52 46 Q60 36 68 46 Q64 56 54 52 Q52 46 60 44" stroke="#b84257" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="46" r="3" fill="#ffe8c2"/>
+        </g>
+      </svg>
+    </div>
+
+    <div id="countdown-banner"></div>
+    <div id="firework-hint">Tap anywhere in the sky for more fireworks! ✨</div>
+
+    <div class="letter-card" id="letter-card">
+      <div id="letter-content"></div>
+      <h3 class="wishes-heading" id="wishes-heading">My wishes for you in 2027</h3>
+      <div id="wishes-content"></div>
+    </div>
+
+    <div class="ending-actions">
+      <button class="start-btn" id="replay-btn">Replay our journey ↺</button>
+    </div>
+  </div>
+</div>
+
+<!-- Background Audio (only plays when user toggles Music ON and CONFIG.audioUrl is set) -->
+<audio id="bg-audio" loop preload="none"></audio>
+
+<script>
+  /* =====================================================================
+     CONFIG — EDIT EVERYTHING HERE!
+     You don't need to touch any code below this section.
+     ===================================================================== */
+  const CONFIG = {
+    friendNickname: "twinny",
+    newYear: "2027",
+
+    // Opening Screen text
+    openingTitle: "Because it's a new year...",
+    openingSubtitle: "Before the clock hits midnight, let me show you how we got here.",
+    startButtonText: "Start our journey ✨",
+
+    // Optional background music URL (leave "" if you don't have one). Music starts OFF by default.
+    audioUrl: "",
+
+    // Sweet messages when she taps either twin
+    tapMessagesLavender: [
+      "Hi twinny! 💜",
+      "I'm glad we met!",
+      "Take a little rest~",
+      "Always rooting for you!"
+    ],
+    tapMessagesBlush: [
+      "You're so cool!",
+      "Drink some water! 🤍",
+      "Don't stress too much!",
+      "Happy 2027!"
+    ],
+
+    // Milestones along the journey
+    milestones: [
+      {
+        title: "A random hello",
+        date: "October 2024",
+        sceneType: "chat",
+        motionType: "walk",
+        text: "We met in King's Choice, the game that's full of dramas and stress stuff, but also the place we meet so many good people, including you. I don't know why, but one day I just wanted to talk to you and reach out. I only felt that I needed to. I'm so glad I did, twinny."
+      },
+      {
+        title: "Moving to Telegram",
+        date: "December 2024",
+        sceneType: "plane",
+        motionType: "fly",
+        text: "We moved our talks to Telegram at that time because my twin is aiming for something. That was a small step, but it felt like the start of something."
+      },
+      {
+        title: "From MAF to FFT",
+        date: "Forgot 2024 lol",
+        sceneType: "banners",
+        motionType: "walk",
+        text: "You moved alliances from MAF to FFT. The very first time you actually opened up to me and told me how you feel about something. So much was happening around that time, and so much to feel. And of course, the Majesty S word incident, lol. After that we started talking a bit more, and more often on Telegram."
+      },
+      {
+        title: "The break",
+        date: "February 2025",
+        sceneType: "rain",
+        motionType: "slow",
+        text: "You told me you wanted a break from KC at that time, because you were mentally and physically exhausted, so the solution was to delete the game and Telegram. I almost cried at that time, lol. But I understood."
+      },
+      {
+        title: "Twinny",
+        date: "May 2025",
+        sceneType: "music",
+        motionType: "fly",
+        text: "This is when we started calling each other twinny. I also found out you like ITZY and TWICE, and that you like a really unique kind of song. I think it's so you, lol."
+      },
+      {
+        title: "The quiet stretch",
+        date: "June 2025",
+        sceneType: "fog",
+        motionType: "apart",
+        text: "I decided to quit 499, and you got busier with work and 537. We started to be apart."
+      },
+      {
+        title: "608",
+        date: "September 2025",
+        sceneType: "train",
+        motionType: "jump",
+        text: "You came to visit me on 608, even with your super duper busy schedule. I was so glad and appreciate you a lot. Then I disappeared for quite a long time before we talked again. I'm really sorry about that."
+      },
+      {
+        title: "2026",
+        date: "2026",
+        sceneType: "sunrise",
+        motionType: "walk",
+        text: "So many things happened to both of us this year. We started talking a bit again on your bday, and little by little kept updating each other. At least letting each other know how we're doing, even though we're both busy with our own stuff."
+      },
+      {
+        title: "Almost 2027",
+        date: "Today",
+        sceneType: "lanterns",
+        motionType: "walk",
+        text: "A random talk that ended up as a friendship that lasted more than two years."
+      }
+    ],
+
+    // Final message (shown line by line)
+    finalMessage: [
+      "Twinny,",
+      "I know you're such a cool and independent person, and you're more than capable of handling so many things on your own. You also have such a caring heart, even if you don't always want to admit it🥺",
+      "But I hope you remember to be a little kinder and softer to yourself too. Whenever you have too much on your mind, feel overwhelmed, or simply need someone to talk to, please know that you can always come to me. You don't have to worry about replying to my previous messages first or catching up on anything. You can literally just come and say hi. I'll always be happy to hear from you and be here whenever you need me.",
+      "You work so hard, and I hope you know that it's okay to let things out sometimes. You don't always have to keep everything to yourself. You're allowed to complain, rant about work, be frustrated, or just talk about the most random things. You deserve to have someone listen to you, too.",
+      "I love you, twinny, and you mean so much to me. I'm genuinely grateful to have you in my life, and thank you for allowing me to be a part of yours, too. I hope you know that you never have to go through everything alone. I'm always rooting for you and will always be here to remind you to take care of yourself, too🤍"
+    ],
+
+    // Wishes for 2027 (appear one by one)
+    wishes: [
+      "I hope you can finally rest a little, in the way you really need.",
+      "I hope work gets lighter and the stress gets quieter.",
+      "I hope you are softer with yourself, and let people take care of you too.",
+      "I hope you keep finding songs and small things that make you smile.",
+      "Most of all, I just hope you are happy."
+    ],
+
+    // Sky gradient progression toward midnight
+    skyStages: [
+      "linear-gradient(180deg, #6e6399 0%, #c8a2c8 45%, #f7cbb8 85%, #fce5cd 100%)",
+      "linear-gradient(180deg, #5c548a 0%, #b594c0 45%, #e8b8b8 85%, #f5d8c8 100%)",
+      "linear-gradient(180deg, #4d487b 0%, #9b82b5 48%, #d6a4b8 88%, #ebd0c8 100%)",
+      "linear-gradient(180deg, #3c3e6b 0%, #6b729c 50%, #9ea3bf 88%, #c7c9d9 100%)",
+      "linear-gradient(180deg, #3c396e 0%, #836ca8 48%, #d4a6c2 85%, #f2d3d8 100%)",
+      "linear-gradient(180deg, #3a405e 0%, #68708c 50%, #a6aec4 88%, #cfd5e3 100%)",
+      "linear-gradient(180deg, #2d325c 0%, #5c548a 48%, #c89db8 86%, #f0cfd0 100%)",
+      "linear-gradient(180deg, #2c2d59 0%, #886c9e 45%, #f0b5a4 82%, #fce2b6 100%)",
+      "linear-gradient(180deg, #161836 0%, #2a2859 48%, #4d3b75 86%, #7d5b8c 100%)"
+    ]
+  };
+
+  /* =====================================================================
+     APPLICATION STATE & DOM REFERENCES
+     ===================================================================== */
+  let currentIndex = -1;
+  let musicPlaying = false;
+  let fireworksActive = false;
+  const totalSteps = CONFIG.milestones.length;
+
+  const skyEl = document.getElementById("sky");
+  const starsLayer = document.getElementById("stars-layer");
+  const celestialEl = document.getElementById("celestial");
+  const fogOverlay = document.getElementById("fog-overlay");
+  const cloudsLayer = document.getElementById("clouds-layer");
+  const farHillsLayer = document.getElementById("far-hills-layer");
+  const midHillsLayer = document.getElementById("mid-hills-layer");
+  const groundLayer = document.getElementById("ground-layer");
+  const storyProp = document.getElementById("story-prop");
+
+  const twinLav = document.getElementById("twin-lavender");
+  const twinBlush = document.getElementById("twin-blush");
+  const bubbleLav = document.getElementById("bubble-lavender");
+  const bubbleBlush = document.getElementById("bubble-blush");
+
+  const openingScreen = document.getElementById("opening-screen");
+  const hud = document.getElementById("hud");
+  const controls = document.getElementById("controls");
+  const ribbonFill = document.getElementById("ribbon-fill");
+  const stepIndicator = document.getElementById("step-indicator");
+  const prevBtn = document.getElementById("prev-btn");
+  const nextBtn = document.getElementById("next-btn");
+  const skipBtn = document.getElementById("skip-btn");
+  const musicBtn = document.getElementById("music-toggle");
+  const bgAudio = document.getElementById("bg-audio");
+
+  const milestoneCard = document.getElementById("milestone-card");
+  const cardTitle = document.getElementById("card-title");
+  const cardDate = document.getElementById("card-date");
+  const cardText = document.getElementById("card-text");
+
+  const endingOverlay = document.getElementById("ending-overlay");
+  const roseSvg = document.getElementById("rose-svg");
+  const countdownBanner = document.getElementById("countdown-banner");
+  const letterCard = document.getElementById("letter-card");
+  const letterContent = document.getElementById("letter-content");
+  const wishesHeading = document.getElementById("wishes-heading");
+  const wishesContent = document.getElementById("wishes-content");
+  const replayBtn = document.getElementById("replay-btn");
+
+  const fwCanvas = document.getElementById("fireworks-canvas");
+  const fwCtx = fwCanvas.getContext("2d");
+
+  /* =====================================================================
+     INIT CONFIG & SCENERY
+     ===================================================================== */
+  function initFromConfig() {
+    document.getElementById("opening-title").textContent = CONFIG.openingTitle;
+    document.getElementById("opening-sub").textContent = CONFIG.openingSubtitle;
+    document.getElementById("start-btn").textContent = CONFIG.startButtonText;
+    wishesHeading.textContent = `My wishes for you in ${CONFIG.newYear}`;
+
+    if (CONFIG.audioUrl) {
+      bgAudio.src = CONFIG.audioUrl;
+    } else {
+      musicBtn.style.display = "none";
+    }
+  }
+
+  function buildScenery() {
+    // Twinkling stars
+    for (let i = 0; i < 60; i++) {
+      const s = document.createElement("div");
+      s.className = "star";
+      const size = Math.random() * 3 + 1.5;
+      s.style.width = `${size}px`;
+      s.style.height = `${size}px`;
+      s.style.left = `${Math.random() * 100}%`;
+      s.style.top = `${Math.random() * 62}%`;
+      s.style.setProperty("--dur", `${2 + Math.random() * 3}s`);
+      starsLayer.appendChild(s);
+    }
+
+    // Soft clouds
+    let cloudsHTML = "";
+    for (let i = 0; i < 10; i++) {
+      const x = i * 280 + 40;
+      const y = 12 + (i % 3) * 9;
+      cloudsHTML += `
+        <svg style="position:absolute; left:${x}px; top:${y}%; opacity:0.65;" width="120" height="46" viewBox="0 0 120 46">
+          <path d="M18 38 Q10 38 10 28 Q10 18 22 18 Q28 6 44 10 Q56 2 70 12 Q86 8 92 22 Q108 22 108 32 Q108 38 96 38 Z" fill="#fff8f0"/>
+        </svg>`;
+    }
+    cloudsLayer.innerHTML = cloudsHTML;
+
+    // Far hills + subtle castle silhouette
+    farHillsLayer.innerHTML = `
+      <svg style="position:absolute; bottom:18%; left:0; width:3000px; height:220px;" viewBox="0 0 3000 220" preserveAspectRatio="none">
+        <path d="M0 220 L0 150 Q250 70 500 140 T1000 130 T1500 145 T2000 120 T2500 150 T3000 130 L3000 220 Z" fill="rgba(78, 60, 110, 0.45)"/>
+        <g transform="translate(260, 62)" fill="rgba(60, 44, 88, 0.55)">
+          <rect x="0" y="34" width="60" height="46"/>
+          <rect x="10" y="18" width="14" height="20"/>
+          <polygon points="8,18 17,2 26,18"/>
+          <rect x="36" y="18" width="14" height="20"/>
+          <polygon points="34,18 43,2 52,18"/>
+          <rect x="23" y="8" width="14" height="28"/>
+          <polygon points="21,8 30,-8 39,8"/>
+        </g>
+      </svg>`;
+
+    // Mid rolling hills
+    midHillsLayer.innerHTML = `
+      <svg style="position:absolute; bottom:14%; left:0; width:3200px; height:160px;" viewBox="0 0 3200 160" preserveAspectRatio="none">
+        <path d="M0 160 L0 100 Q220 30 460 95 T960 85 T1460 98 T1960 80 T2460 102 T3200 88 L3200 160 Z" fill="rgba(105, 84, 138, 0.55)"/>
+      </svg>`;
+
+    // Ground path
+    groundLayer.innerHTML = `
+      <div style="position:absolute; bottom:0; left:0; width:3600px; height:21%; background:linear-gradient(180deg, #52406e 0%, #312547 100%); border-top:4px solid rgba(255, 240, 224, 0.25);"></div>
+      <div style="position:absolute; bottom:14%; left:0; width:3600px; height:16px; background:rgba(255, 244, 232, 0.22); border-radius:8px;"></div>`;
+
+    // Subtle falling petals & sparkles
+    const ambient = document.getElementById("ambient-layer");
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement("div");
+      el.className = i % 2 === 0 ? "petal" : "sparkle-dot";
+      el.style.left = `${Math.random() * 100}%`;
+      el.style.animationDuration = `${6 + Math.random() * 7}s`;
+      el.style.animationDelay = `${Math.random() * 8}s`;
+      ambient.appendChild(el);
+    }
+  }
+
+  /* =====================================================================
+     STORY SCENE PROPS
+     ===================================================================== */
+  function renderStoryProp(sceneType) {
+    const props = {
+      chat: `<svg width="64" height="44" viewBox="0 0 64 44">
+               <rect x="4" y="4" width="56" height="28" rx="14" fill="#fff8f0" stroke="#c9b6e4" stroke-width="2.5"/>
+               <polygon points="22,32 30,32 20,42" fill="#fff8f0" stroke="#c9b6e4" stroke-width="2"/>
+               <text x="32" y="23" text-anchor="middle" font-size="14" font-family="Nunito" font-weight="700" fill="#8d72b8">hi!</text>
+             </svg>`,
+      plane: `<svg width="56" height="40" viewBox="0 0 56 40">
+                <polygon points="4,22 52,6 28,36 22,24" fill="#fff8f0" stroke="#b8d8f0" stroke-width="2"/>
+                <line x1="22" y1="24" x2="52" y2="6" stroke="#8ab7dc" stroke-width="1.5"/>
+              </svg>`,
+      banners: `<svg width="88" height="52" viewBox="0 0 88 52">
+                  <rect x="14" y="6" width="3" height="42" fill="#fff8f0"/>
+                  <polygon points="17,8 44,15 17,22" fill="#c9b6e4"/>
+                  <rect x="52" y="6" width="3" height="42" fill="#fff8f0"/>
+                  <polygon points="55,8 82,15 55,22" fill="#f7c5cc"/>
+                </svg>`,
+      rain: `<svg width="70" height="52" viewBox="0 0 70 52">
+               <path d="M18 28 Q10 28 10 20 Q10 12 20 12 Q26 2 38 6 Q48 2 54 14 Q62 14 62 22 Q62 28 52 28 Z" fill="#b4bcd6"/>
+               <line x1="22" y1="34" x2="18" y2="46" stroke="#b8d8f0" stroke-width="2.5" stroke-linecap="round"/>
+               <line x1="36" y1="34" x2="32" y2="46" stroke="#b8d8f0" stroke-width="2.5" stroke-linecap="round"/>
+               <line x1="50" y1="34" x2="46" y2="46" stroke="#b8d8f0" stroke-width="2.5" stroke-linecap="round"/>
+             </svg>`,
+      music: `<svg width="70" height="48" viewBox="0 0 70 48">
+                <text x="12" y="34" font-size="26" fill="#f6d37b">♪</text>
+                <text x="38" y="24" font-size="22" fill="#f7c5cc">♫</text>
+              </svg>`,
+      train: `<svg width="96" height="44" viewBox="0 0 96 44">
+                <rect x="8" y="10" width="76" height="24" rx="8" fill="#f7c5cc" stroke="#fff8f0" stroke-width="2"/>
+                <rect x="16" y="15" width="14" height="10" rx="3" fill="#fff8f0"/>
+                <rect x="36" y="15" width="14" height="10" rx="3" fill="#fff8f0"/>
+                <rect x="56" y="15" width="18" height="10" rx="3" fill="#fff8f0"/>
+                <circle cx="22" cy="36" r="5" fill="#4a395c"/>
+                <circle cx="44" cy="36" r="5" fill="#4a395c"/>
+                <circle cx="68" cy="36" r="5" fill="#4a395c"/>
+              </svg>`,
+      lanterns: `<svg width="86" height="48" viewBox="0 0 86 48">
+                   <ellipse cx="22" cy="24" rx="10" ry="13" fill="#f6d37b" opacity="0.9"/>
+                   <ellipse cx="64" cy="18" rx="9" ry="12" fill="#ffe29a" opacity="0.9"/>
+                   <circle cx="44" cy="32" r="4" fill="#fff8e0"/>
+                 </svg>`
+    };
+
+    if (props[sceneType]) {
+      storyProp.innerHTML = props[sceneType];
+      storyProp.classList.add("show");
+    } else {
+      storyProp.innerHTML = "";
+      storyProp.classList.remove("show");
+    }
+  }
+
+  function setTwinMotion(motionType) {
+    [twinLav, twinBlush].forEach(t => {
+      t.classList.remove("walking", "slow-walk", "flying", "dimmed", "apart", "jump");
+    });
+
+    if (motionType === "fly") {
+      twinLav.classList.add("flying");
+      twinBlush.classList.add("flying");
+    } else if (motionType === "slow") {
+      twinLav.classList.add("slow-walk");
+      twinBlush.classList.add("slow-walk", "dimmed");
+    } else if (motionType === "apart") {
+      twinLav.classList.add("walking", "apart");
+      twinBlush.classList.add("walking", "apart");
+    } else if (motionType === "jump") {
+      twinLav.classList.add("jump");
+      twinBlush.classList.add("jump");
+    } else {
+      twinLav.classList.add("walking");
+      twinBlush.classList.add("walking");
+    }
+  }
+
+  /* =====================================================================
+     NAVIGATION
+     ===================================================================== */
+  function goToStep(index) {
+    if (index < 0) return;
+    if (index >= totalSteps) {
+      startEnding();
+      return;
+    }
+
+    currentIndex = index;
+    const ms = CONFIG.milestones[index];
+    const progress = (index + 1) / totalSteps;
+
+    // Sky & stars progression toward midnight
+    skyEl.style.background = CONFIG.skyStages[index] || CONFIG.skyStages[CONFIG.skyStages.length - 1];
+    starsLayer.style.opacity = Math.max(0.15, progress * 0.95);
+    celestialEl.style.transform = `translate(${-index * 6}px, ${index * 4}px)`;
+
+    // Soft fog for "The quiet stretch"
+    fogOverlay.style.opacity = ms.sceneType === "fog" ? "1" : "0";
+
+    // Parallax shift
+    cloudsLayer.style.transform = `translateX(${-index * 55}px)`;
+    farHillsLayer.style.transform = `translateX(${-index * 95}px)`;
+    midHillsLayer.style.transform = `translateX(${-index * 145}px)`;
+    groundLayer.style.transform = `translateX(${-index * 210}px)`;
+
+    // Progress bar & controls
+    ribbonFill.style.width = `${progress * 100}%`;
+    stepIndicator.textContent = `${index + 1} / ${totalSteps}`;
+    prevBtn.disabled = index === 0;
+    nextBtn.textContent = index === totalSteps - 1 ? "See surprise ✨" : "Next →";
+
+    // Twins & floating prop (lower ONLY on "Moving to Telegram", index === 1)
+    setTwinMotion(ms.motionType);
+    renderStoryProp(ms.sceneType);
+    storyProp.classList.toggle("prop-telegram", index === 1);
+
+    // Animate compact milestone card
+    milestoneCard.classList.remove("show");
+    setTimeout(() => {
+      cardTitle.textContent = ms.title;
+      cardDate.textContent = ms.date;
+      cardText.textContent = ms.text;
+      milestoneCard.classList.add("show");
+    }, 160);
+  }
+
+  /* =====================================================================
+     ENDING: ROSE BLOOM + COUNTDOWN + FIREWORKS + MESSAGE + WISHES
+     ===================================================================== */
+  let countdownTimer = null;
+
+  function startEnding() {
+    currentIndex = totalSteps;
+    milestoneCard.classList.remove("show");
+    controls.classList.remove("visible");
+    storyProp.classList.remove("show", "prop-telegram");
+    fogOverlay.style.opacity = "0";
+
+    skyEl.style.background = "linear-gradient(180deg, #0d0f28 0%, #1c1d46 50%, #3a2d61 100%)";
+    starsLayer.style.opacity = "1";
+    ribbonFill.style.width = "100%";
+
+    setTwinMotion("jump");
+    endingOverlay.classList.add("show");
+
+    setTimeout(() => roseSvg.classList.add("bloomed"), 300);
+
+    const steps = ["5...", "4...", "3...", "2...", "1...", `Happy ${CONFIG.newYear}! 🎉`];
+    let i = 0;
+    countdownBanner.textContent = steps[0];
+
+    if (countdownTimer) clearInterval(countdownTimer);
+    countdownTimer = setInterval(() => {
+      i++;
+      if (i < steps.length) {
+        countdownBanner.textContent = steps[i];
+        if (i === steps.length - 1) {
+          clearInterval(countdownTimer);
+          startFireworks();
+          revealFinalLetter();
+        }
+      }
+    }, 700);
+  }
+
+  function revealFinalLetter() {
+    letterContent.innerHTML = "";
+    wishesContent.innerHTML = "";
+    wishesHeading.classList.remove("visible");
+    letterCard.classList.add("show");
+
+    let delay = 280;
+    CONFIG.finalMessage.forEach(paragraph => {
+      const p = document.createElement("p");
+      p.className = "letter-line";
+      p.textContent = paragraph;
+      letterContent.appendChild(p);
+      setTimeout(() => p.classList.add("visible"), delay);
+      delay += 650;
+    });
+
+    setTimeout(() => wishesHeading.classList.add("visible"), delay + 200);
+    delay += 700;
+
+    CONFIG.wishes.forEach(wish => {
+      const div = document.createElement("div");
+      div.className = "wish-item";
+      div.textContent = wish;
+      wishesContent.appendChild(div);
+      setTimeout(() => div.classList.add("visible"), delay);
+      delay += 550;
+    });
+  }
+
+  /* =====================================================================
+     LIGHTWEIGHT CANVAS FIREWORKS
+     ===================================================================== */
+  let particles = [];
+  let autoFwInterval = null;
+
+  function resizeCanvas() {
+    fwCanvas.width = window.innerWidth;
+    fwCanvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function spawnFirework(x, y) {
+    const colors = ["#f7c5cc", "#c9b6e4", "#f6d37b", "#b8d8f0", "#fff8f0"];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    for (let i = 0; i < 28; i++) {
+      const angle = (Math.PI * 2 * i) / 28 + Math.random() * 0.2;
+      const speed = 1.6 + Math.random() * 2.8;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        color,
+        radius: 2 + Math.random() * 1.8
+      });
+    }
+  }
+
+  function animateFireworks() {
+    fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.035;
+      p.alpha -= 0.014;
+
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      fwCtx.globalAlpha = p.alpha;
+      fwCtx.fillStyle = p.color;
+      fwCtx.beginPath();
+      fwCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      fwCtx.fill();
+    }
+    fwCtx.globalAlpha = 1;
+
+    if (fireworksActive || particles.length > 0) {
+      requestAnimationFrame(animateFireworks);
+    }
+  }
+
+  function startFireworks() {
+    if (fireworksActive) return;
+    fireworksActive = true;
+    spawnFirework(fwCanvas.width * 0.3, fwCanvas.height * 0.25);
+    spawnFirework(fwCanvas.width * 0.7, fwCanvas.height * 0.22);
+    animateFireworks();
+
+    autoFwInterval = setInterval(() => {
+      if (!fireworksActive) return;
+      spawnFirework(
+        fwCanvas.width * (0.15 + Math.random() * 0.7),
+        fwCanvas.height * (0.12 + Math.random() * 0.35)
+      );
+    }, 1600);
+  }
+
+  function stopFireworks() {
+    fireworksActive = false;
+    if (autoFwInterval) clearInterval(autoFwInterval);
+    if (countdownTimer) clearInterval(countdownTimer);
+    particles = [];
+    fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+  }
+
+  endingOverlay.addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    if (fireworksActive) {
+      spawnFirework(e.clientX, e.clientY);
+    }
+  });
+
+  /* =====================================================================
+     EVENT LISTENERS
+     ===================================================================== */
+  document.getElementById("start-btn").addEventListener("click", () => {
+    openingScreen.classList.add("hidden");
+    hud.classList.add("visible");
+    controls.classList.add("visible");
+    goToStep(0);
+  });
+
+  nextBtn.addEventListener("click", () => goToStep(currentIndex + 1));
+  prevBtn.addEventListener("click", () => goToStep(currentIndex - 1));
+  skipBtn.addEventListener("click", () => startEnding());
+
+  replayBtn.addEventListener("click", () => {
+    stopFireworks();
+    endingOverlay.classList.remove("show");
+    roseSvg.classList.remove("bloomed");
+    letterCard.classList.remove("show");
+    controls.classList.add("visible");
+    goToStep(0);
+  });
+
+  musicBtn.addEventListener("click", () => {
+    if (!CONFIG.audioUrl) return;
+    if (musicPlaying) {
+      bgAudio.pause();
+      musicPlaying = false;
+      musicBtn.textContent = "🔇 Music";
+    } else {
+      bgAudio.play().catch(() => {});
+      musicPlaying = true;
+      musicBtn.textContent = "🔊 Music";
+    }
+  });
+
+  function tapTwin(el, bubbleEl, messages) {
+    el.classList.remove("jump");
+    void el.offsetWidth;
+    el.classList.add("jump");
+
+    bubbleEl.textContent = messages[Math.floor(Math.random() * messages.length)];
+    bubbleEl.classList.add("show");
+    setTimeout(() => bubbleEl.classList.remove("show"), 1600);
+  }
+
+  twinLav.addEventListener("click", () => tapTwin(twinLav, bubbleLav, CONFIG.tapMessagesLavender));
+  twinBlush.addEventListener("click", () => tapTwin(twinBlush, bubbleBlush, CONFIG.tapMessagesBlush));
+
+  // Touch swipe navigation on mobile
+  let touchStartX = 0;
+  document.addEventListener("touchstart", (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  document.addEventListener("touchend", (e) => {
+    if (currentIndex < 0 || currentIndex >= totalSteps) return;
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(dx) > 55) {
+      if (dx < 0) goToStep(currentIndex + 1);
+      else goToStep(currentIndex - 1);
+    }
+  }, { passive: true });
+
+  // Keyboard arrow navigation
+  document.addEventListener("keydown", (e) => {
+    if (currentIndex < 0 || currentIndex >= totalSteps) return;
+    if (e.key === "ArrowRight") goToStep(currentIndex + 1);
+    if (e.key === "ArrowLeft") goToStep(currentIndex - 1);
+  });
+
+  /* Boot immediately */
+  initFromConfig();
+  buildScenery();
+</script>
+</body>
+</html>
